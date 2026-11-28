@@ -1,0 +1,22 @@
+{
+  "title": "Item Bank Manager: Standalone Offline Question Bank, CTT Item Analysis Viewer, and Moodle Aiken Exporter",
+  "description": "A zero-dependency standalone HTML/CSS/JavaScript application and Python CLI builder for managing portable JSON multiple-choice item banks, inspecting Classical Test Theory (CTT) item analysis metrics (difficulty, discrimination, corrected point-biserial correlation, distractor frequencies), composing test batteries, and exporting validated Moodle Aiken (.txt) files while keeping institutional course data strictly separated from application code.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Bonavolontà, Gianmarco",
+      "affiliation": "University of Cagliari"
+    }
+  ],
+  "keywords": [
+    "item bank",
+    "docimology",
+    "classical test theory",
+    "item analysis",
+    "Moodle",
+    "Aiken format",
+    "educational assessment",
+    "offline web application"
+  ]
+}

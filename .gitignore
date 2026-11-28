@@ -1,0 +1,16 @@
+# Private / course-specific databases and raw student files
+database_*.json
+*database*.json
+!examples/sample-database.json
+*.csv
+*.xlsx
+*.xls
+
+# Local Python / OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+.venv/
+venv/
+tmp/
