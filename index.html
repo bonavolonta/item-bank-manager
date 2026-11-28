@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Bank Manager — Gestore Banche Dati Domande &amp; Export Aiken</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --border: #d7e0ea;
+      --text: #16202a;
+      --text-muted: #4b5c6b;
+      --primary: #1b5e91;
+      --primary-hover: #144972;
+      --accent-soft: #e6f1fa;
+      --ok-bg: #e7f6ec;
+      --ok-fg: #146c35;
+      --warn-bg: #fff5e0;
+      --warn-fg: #8a5300;
+      --danger-bg: #fdebec;
+      --danger-fg: #9f1d24;
+      --neutral-bg: #eef2f6;
+      --neutral-fg: #3b4b59;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+    }
+
+    header.app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .db-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .status-bar.dirty {
+      background: var(--warn-bg);
+      border-color: #f0c36d;
+      color: var(--warn-fg);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #fafcff;
+      margin-top: 10px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    button, .btn-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:hover, .btn-label:hover {
+      background: var(--surface-alt);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+      border-color: #f2b8bc;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="file"].visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Accessible Tabs */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tablist [role="tab"] {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tablist [role="tab"][aria-selected="true"] {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [role="tabpanel"][hidden] {
+      display: none;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .field label {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge.danger { background: var(--danger-bg); color: var(--danger-fg); }
+    .badge.neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .q-card.selected {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .q-stem {
+      margin: 8px 0;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .q-details {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.87rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .composer-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .presets-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .presets-box button {
+      font-size: 0.8rem;
+      padding: 6px 9px;
+    }
+
+    .selected-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .selected-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      background: #fcfdff;
+    }
+
+    .selected-item-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin: 8px 0;
+      border: 1px solid transparent;
+    }
+
+    .alert.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #f0c36d; }
+    .alert.danger { background: var(--danger-bg); color: var(--danger-fg); border-color: #f2b8bc; }
+    .alert.info { background: var(--accent-soft); color: var(--primary); border-color: #b7d7f0; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .option-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .option-row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 560px;
+      width: 92vw;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1>Item Bank Manager</h1>
+          <p class="subtitle">Lettore, editor e compositore batterie da database JSON portabili (export Moodle Aiken)</p>
+        </div>
+        <div class="q-meta">
+          <span id="dbCountBadge" class="badge neutral">0 domande</span>
+        </div>
+      </div>
+
+      <div class="db-toolbar">
+        <label class="btn-label" for="fileInputJson">Carica Database (.json)</label>
+        <input id="fileInputJson" class="visually-hidden" type="file" accept=".json,application/json">
+        <button id="btnLoadSample" type="button">Carica esempio dimostrativo</button>
+        <button id="btnNewDb" type="button">Nuovo database vuoto</button>
+        <button id="btnSaveJson" type="button" class="primary" disabled>Salva Database (.json)</button>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0">
+        Puoi anche trascinare qui un file <code>database_*.json</code> dal tuo computer
+      </div>
+
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+        <span id="statusText">Nessun database caricato. Carica un file .json oppure prova l'esempio dimostrativo.</span>
+        <span id="dirtyBadge" class="badge neutral">In attesa</span>
+      </div>
+    </header>
+
+    <div class="tablist" role="tablist" aria-label="Sezioni applicativo">
+      <button id="tab-catalog" type="button" role="tab" aria-selected="true" aria-controls="panel-catalog">1. Catalogo &amp; Compositore Batteria</button>
+      <button id="tab-editor" type="button" role="tab" aria-selected="false" aria-controls="panel-editor" tabindex="-1">2. Aggiungi / Modifica Domanda</button>
+      <button id="tab-guide" type="button" role="tab" aria-selected="false" aria-controls="panel-guide" tabindex="-1">3. Guida Indicatori Docimologici</button>
+    </div>
+
+    <!-- PANEL 1: CATALOG + COMPOSER -->
+    <section id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog">
+      <div class="workspace-grid">
+        <div class="card">
+          <div class="filters-grid">
+            <div class="field">
+              <label for="filterSearch">Cerca testo, ID, argomento o note</label>
+              <input id="filterSearch" type="search" placeholder="Es. REPO_010 oppure parola chiave...">
+            </div>
+            <div class="field">
+              <label for="filterUsage">Stato utilizzo</label>
+              <select id="filterUsage">
+                <option value="all">Tutte le domande</option>
+                <option value="used">Solo già usate</option>
+                <option value="unused">Solo mai usate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterCtt">Stato analisi (CTT)</label>
+              <select id="filterCtt">
+                <option value="all">Tutti gli stati</option>
+                <option value="valid">Analisi valida</option>
+                <option value="untested">Non ancora testata</option>
+                <option value="stale_after_edit">Modificata dopo analisi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterBattery">Batteria / data</label>
+              <select id="filterBattery">
+                <option value="all">Tutte le batterie</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterMinD">Discriminazione D minima</label>
+              <select id="filterMinD">
+                <option value="">Qualsiasi D</option>
+                <option value="0.40">D &gt;= 0.40 (Alta)</option>
+                <option value="0.30">D &gt;= 0.30 (Discreta/Alta)</option>
+                <option value="0.20">D &gt;= 0.20 (Marginale+)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterMaxP">Facilità P massima</label>
+              <select id="filterMaxP">
+                <option value="">Qualsiasi P</option>
+                <option value="0.999">Escludi P = 1.000</option>
+                <option value="0.85">P &lt;= 0.85 (non facili)</option>
+                <option value="0.75">P &lt;= 0.75</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sortBy">Ordina per</label>
+              <select id="sortBy">
+                <option value="id">ID (ordine repository)</option>
+                <option value="d_desc">Discriminazione D (decrescente)</option>
+                <option value="p_asc">Facilità P (crescente / più difficili)</option>
+                <option value="p_desc">Facilità P (decrescente / più facili)</option>
+                <option value="r_desc">r_pb corretto (decrescente)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="catalogSummary" class="subtitle" style="margin-bottom: 10px;"></div>
+          <div id="questionList" class="question-list"></div>
+        </div>
+
+        <aside class="card composer-panel" aria-label="Compositore batteria">
+          <h2 style="margin-top:0; font-size:1.1rem;">Compositore Batteria</h2>
+          <p class="subtitle">Seleziona le domande dal catalogo per assemblare una prova ed esportarla in formato Moodle Aiken.</p>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Selezionate</div>
+              <div id="compCount" class="metric-value">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Copertura CTT valida</div>
+              <div id="compCoverage" class="metric-value">0 / 0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Media P (solo calibrate)</div>
+              <div id="compMeanP" class="metric-value">n.d.</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Media D (solo calibrate)</div>
+              <div id="compMeanD" class="metric-value">n.d.</div>
+            </div>
+          </div>
+
+          <div id="composerWarnings"></div>
+
+          <div class="presets-box">
+            <button id="presetGoodD" type="button">Seleziona D &gt;= 0.30</button>
+            <button id="presetNoCeiling" type="button">Escludi P = 1.000</button>
+            <button id="presetRandomUnused" type="button">Pesca N mai usate</button>
+            <button id="btnClearBattery" type="button">Svuota</button>
+          </div>
+
+          <ul id="selectedList" class="selected-list"></ul>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="btnExportAiken" type="button" class="primary" disabled>Esporta Batteria Moodle Aiken (.txt)</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PANEL 2: EDITOR -->
+    <section id="panel-editor" role="tabpanel" aria-labelledby="tab-editor" hidden>
+      <div class="card" style="max-width: 820px;">
+        <h2 id="editorHeading" style="margin-top:0;">Nuova Domanda</h2>
+        <div id="editorModeBanner" class="alert info" hidden></div>
+
+        <form id="questionForm" novalidate>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="edStem">Testo della domanda (su singola riga per compatibilità Aiken)</label>
+            <textarea id="edStem" rows="3" required></textarea>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.88rem; color:var(--text-muted);">Alternative di risposta (2–26, seleziona la chiave corretta)</strong>
+              <button id="btnAddOption" type="button">+ Aggiungi opzione</button>
+            </div>
+            <div id="optionsContainer"></div>
+          </div>
+
+          <div class="filters-grid">
+            <div class="field">
+              <label for="edTopic">Argomento / Nucleo tematico</label>
+              <input id="edTopic" type="text" placeholder="Opzionale">
+            </div>
+            <div class="field">
+              <label for="edTags">Tag (separati da virgola)</label>
+              <input id="edTags" type="text" placeholder="es. modulo1, base">
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <label for="edNotes">Note docimologiche / editoriali</label>
+            <textarea id="edNotes" rows="2" placeholder="Opzionale"></textarea>
+          </div>
+
+          <div id="editorError" class="alert danger" hidden></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btnSubmitQuestion" type="submit" class="primary">Salva domanda nel database</button>
+            <button id="btnResetEditor" type="button">Annulla / Nuova domanda</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANEL 3: GUIDE -->
+    <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <div class="card" style="margin-bottom:14px;">
+        <h2 style="margin-top:0;">Guida agli Indicatori Docimologici</h2>
+        <p class="subtitle">Definizione, intervallo teorico (min–max) e criteri interpretativi usati per la lettura delle batterie secondo la Teoria Classica dei Test (profilo <code>dossier_6_2</code>).</p>
+      </div>
+
+      <div class="guide-grid">
+        <article class="card">
+          <h3>P — Indice di facilità</h3>
+          <p><strong>Formula</strong>: <code>esatte / N</code> | <strong>Range</strong>: <code>0.000 – 1.000</code></p>
+          <p>Indica la proporzione di studenti che hanno risposto correttamente. <code>0.000</code> significa nessuna risposta esatta; <code>1.000</code> significa che tutti hanno risposto correttamente.</p>
+          <ul>
+            <li><code>&lt; 0.25</code>: quesito difficile.</li>
+            <li><code>0.35 – 0.75</code>: fascia centrale (difficoltà intermedia).</li>
+            <li><code>&gt; 0.85</code>: quesito facile (possibile effetto soffitto).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>1 − P — Indice di difficoltà</h3>
+          <p><strong>Formula</strong>: <code>1 − P</code> | <strong>Range</strong>: <code>0.000 – 1.000</code></p>
+          <p>È il complemento a 1 di <code>P</code>: misura la quota di risposte errate o omesse. Valori prossimi a <code>1.000</code> indicano un quesito molto difficile; valori prossimi a <code>0.000</code> indicano un quesito molto facile.</p>
+        </article>
+
+        <article class="card">
+          <h3>D — Indice di discriminazione</h3>
+          <p><strong>Formula</strong>: <code>p_upper − p_lower</code> | <strong>Range</strong>: <code>−1.000 – +1.000</code></p>
+          <p>Differenza tra la quota di risposte esatte nel terzo superiore della graduatoria e quella nel terzo inferiore (con parità ai confini incluse). Misura quanto il quesito distingue chi ha ottenuto un risultato complessivo alto da chi lo ha ottenuto basso.</p>
+          <ul>
+            <li><code>&gt;= 0.40</code>: discriminazione alta / ottima.</li>
+            <li><code>0.30 – 0.39</code>: discriminazione discreta.</li>
+            <li><code>0.20 – 0.29</code>: discriminazione marginale.</li>
+            <li><code>&lt; 0.20</code>: bassa (<code>0.000</code> se tutti rispondono uguale).</li>
+            <li><code>&lt; 0</code>: anomalia inversa (verificare chiave o ambiguità).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>r_pb corr — Correlazione punto-biseriale corretta</h3>
+          <p><strong>Formula</strong>: Pearson tra item (0/1) e totale prova <em>meno</em> l'item | <strong>Range</strong>: <code>−1.000 – +1.000</code> (o <code>n.d.</code>)</p>
+          <p>Misura la coerenza del singolo quesito con il resto della prova evitando il contributo meccanico dell'item sul proprio punteggio. Se tutti rispondono uguale (<code>P = 0</code> o <code>P = 1</code>) la varianza è nulla e l'indice risulta <code>n.d.</code>.</p>
+          <ul>
+            <li><code>&gt; 0.30</code>: buona associazione con il resto del test.</li>
+            <li><code>0.15 – 0.30</code>: associazione moderata.</li>
+            <li><code>&lt; 0.15</code>: associazione debole; <code>&lt; 0</code> richiede verifica prioritaria.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>r_pb totale &amp; DP (4pq)</h3>
+          <p><strong>r_pb totale</strong> (<code>−1.000 – +1.000</code>): correlazione item-totale inclusivo dell'item.</p>
+          <p><strong>DP = 4·P·(1 − P)</strong> (<code>0.000 – 1.000</code>): potere discriminante globale teorico; raggiunge <code>1.000</code> a <code>P = 0.50</code> e scende a <code>0.000</code> agli estremi. Non indica la direzione della relazione con il punteggio totale.</p>
+        </article>
+
+        <article class="card">
+          <h3>Distrattori &amp; Omissioni</h3>
+          <p><strong>Distrattori</strong>: un'opzione errata scelta da meno del <code>5%</code> degli studenti è segnalata come poco attrattiva (da valutare, non è un errore automatico). Un buon distrattore attira proporzionalmente più studenti nella fascia bassa che in quella alta.</p>
+          <p><strong>Omissioni</strong>: numero di mancate risposte esplicite registrate per il quesito.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native modal dialog -->
+  <dialog id="appDialog" aria-labelledby="dialogTitle">
+    <h3 id="dialogTitle" style="margin-top:0;">Conferma</h3>
+    <div id="dialogBody"></div>
+    <div id="dialogActions" class="dialog-actions"></div>
+  </dialog>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const SCHEMA_MAJOR = "1";
+    const OPTION_KEY_RE = /^[A-Z]$/;
+
+    const SAMPLE_DB = {
+      "schema_version": "1.0.0",
+      "database_name": "Esempio Dimostrativo — Cultura Generale",
+      "updated_at": "2026-11-28T17:00:00+01:00",
+      "batteries": [
+        {
+          "battery_id": "2026-01-15_demo",
+          "name": "Prova dimostrativa 15/01/2026",
+          "date": "2026-01-15",
+          "n_students": 40,
+          "n_items": 2,
+          "profile": "dossier_6_2"
+        }
+      ],
+      "questions": [
+        {
+          "id": "REPO_001",
+          "stem": "Quale pianeta del Sistema Solare è noto come il Pianeta Rosso?",
+          "options": { "A": "Marte", "B": "Venere", "C": "Giove", "D": "Saturno" },
+          "answer": "A",
+          "topic": "Astronomia",
+          "notes": "Quesito dimostrativo sintetico con buona discriminazione.",
+          "tags": ["demo", "scienze"],
+          "usage_history": [{ "battery_id": "2026-01-15_demo", "question_order": "Q01" }],
+          "ctt_status": "valid",
+          "item_analysis": [
+            {
+              "battery_id": "2026-01-15_demo",
+              "n": 40,
+              "correct": 28,
+              "P": 0.70,
+              "difficulty_1_minus_P": 0.30,
+              "D": 0.46,
+              "r_pb_total": 0.62,
+              "r_pb_corrected": 0.44,
+              "DP_4pq": 0.84,
+              "explicit_omissions": 0,
+              "distractors": {
+                "A": { "count": 28, "proportion": 0.70, "p_upper": 0.92, "p_lower": 0.46, "is_key": true },
+                "B": { "count": 6, "proportion": 0.15, "p_upper": 0.08, "p_lower": 0.23, "is_key": false },
+                "C": { "count": 4, "proportion": 0.10, "p_upper": 0.00, "p_lower": 0.23, "is_key": false },
+                "D": { "count": 2, "proportion": 0.05, "p_upper": 0.00, "p_lower": 0.08, "is_key": false }
+              }
+            }
+          ]
+        },
+        {
+          "id": "REPO_002",
+          "stem": "Qual è la capitale del Portogallo?",
+          "options": { "A": "Lisbona", "B": "Porto", "C": "Madrid", "D": "Siviglia" },
+          "answer": "A",
+          "topic": "Geografia",
+          "notes": "Quesito dimostrativo sintetico con effetto soffitto (P = 1.000).",
+          "tags": ["demo", "geografia"],
+          "usage_history": [{ "battery_id": "2026-01-15_demo", "question_order": "Q02" }],
+          "ctt_status": "valid",
+          "item_analysis": [
+            {
+              "battery_id": "2026-01-15_demo",
+              "n": 40,
+              "correct": 40,
+              "P": 1.0,
+              "difficulty_1_minus_P": 0.0,
+              "D": 0.0,
+              "r_pb_total": null,
+              "r_pb_corrected": null,
+              "DP_4pq": 0.0,
+              "explicit_omissions": 0,
+              "distractors": {
+                "A": { "count": 40, "proportion": 1.0, "p_upper": 1.0, "p_lower": 1.0, "is_key": true },
+                "B": { "count": 0, "proportion": 0.0, "p_upper": 0.0, "p_lower": 0.0, "is_key": false },
+                "C": { "count": 0, "proportion": 0.0, "p_upper": 0.0, "p_lower": 0.0, "is_key": false },
+                "D": { "count": 0, "proportion": 0.0, "p_upper": 0.0, "p_lower": 0.0, "is_key": false }
+              }
+            }
+          ]
+        },
+        {
+          "id": "REPO_003",
+          "stem": "In quale unità di misura del Sistema Internazionale si esprime la frequenza?",
+          "options": { "A": "Hertz (Hz)", "B": "Newton (N)", "C": "Joule (J)", "D": "Pascal (Pa)" },
+          "answer": "A",
+          "topic": "Fisica",
+          "notes": "",
+          "tags": ["demo", "scienze"],
+          "usage_history": [],
+          "ctt_status": "untested",
+          "item_analysis": []
+        },
+        {
+          "id": "REPO_004",
+          "stem": "Chi scrisse \"I promessi sposi\"?",
+          "options": { "A": "Alessandro Manzoni", "B": "Giovanni Verga", "C": "Giacomo Leopardi", "D": "Ugo Foscolo" },
+          "answer": "A",
+          "topic": "Letteratura",
+          "notes": "",
+          "tags": ["demo", "umanistica"],
+          "usage_history": [],
+          "ctt_status": "untested",
+          "item_analysis": []
+        }
+      ]
+    };
+
+    const state = {
+      db: null,
+      fileName: null,
+      isDirty: false,
+      selectedIds: [],
+      expandedIds: new Set(),
+      editingId: null,
+      editorOptions: [
+        { key: "A", text: "" },
+        { key: "B", text: "" },
+        { key: "C", text: "" },
+        { key: "D", text: "" }
+      ],
+      editorAnswer: "A"
+    };
+
+    // DOM helpers (strict textContent only)
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "className") node.className = v;
+        else if (k === "textContent") node.textContent = v;
+        else if (k === "hidden") node.hidden = Boolean(v);
+        else if (k === "disabled") node.disabled = Boolean(v);
+        else if (k.startsWith("on") && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      }
+      for (const ch of children) {
+        if (ch === null || ch === undefined) continue;
+        node.appendChild(typeof ch === "string" ? document.createTextNode(ch) : ch);
+      }
+      return node;
+    }
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function fmt(v, dec = 3) {
+      return v === null || v === undefined ? "n.d." : Number(v).toFixed(dec);
+    }
+
+    // Safe JSON validation (guards prototype pollution & schema invariants)
+    function validateDatabase(db) {
+      const errors = [];
+      if (!db || typeof db !== "object" || Array.isArray(db)) {
+        return ["Il file JSON deve contenere un oggetto radice."];
+      }
+      if (typeof db.schema_version !== "string") {
+        errors.push("Campo schema_version mancante.");
+      } else {
+        const major = db.schema_version.split(".")[0];
+        if (major !== SCHEMA_MAJOR) {
+          errors.push(`Versione schema non compatibile (${db.schema_version}); attesa 1.x.`);
+        }
+      }
+      if (typeof db.database_name !== "string" || !db.database_name.trim()) {
+        errors.push("database_name deve essere una stringa non vuota.");
+      }
+      if (!Array.isArray(db.batteries)) errors.push("batteries deve essere un array.");
+      if (!Array.isArray(db.questions)) errors.push("questions deve essere un array.");
+      if (errors.length) return errors;
+
+      const batIds = new Set();
+      for (const b of db.batteries) {
+        if (!b || typeof b.battery_id !== "string" || !b.battery_id) {
+          errors.push("Ogni batteria deve avere un battery_id valido.");
+        } else if (batIds.has(b.battery_id)) {
+          errors.push(`battery_id duplicato: ${b.battery_id}`);
+        } else {
+          batIds.add(b.battery_id);
+        }
+      }
+
+      const qIds = new Set();
+      for (const q of db.questions) {
+        if (!q || typeof q.id !== "string" || !q.id) {
+          errors.push("Trovata domanda senza id.");
+          continue;
+        }
+        if (qIds.has(q.id)) errors.push(`ID domanda duplicato: ${q.id}`);
+        qIds.add(q.id);
+
+        if (typeof q.stem !== "string" || !q.stem.trim()) {
+          errors.push(`${q.id}: stem vuoto.`);
+        }
+        if (!q.options || typeof q.options !== "object" || Array.isArray(q.options)) {
+          errors.push(`${q.id}: options non valido.`);
+          continue;
+        }
+        const safeOpts = Object.create(null);
+        for (const k of Object.keys(q.options)) {
+          if (!Object.hasOwn(q.options, k)) continue;
+          if (!OPTION_KEY_RE.test(k)) {
+            errors.push(`${q.id}: chiave opzione non ammessa (${k}).`);
+            continue;
+          }
+          if (typeof q.options[k] !== "string" || !q.options[k].trim()) {
+            errors.push(`${q.id}: testo opzione ${k} vuoto.`);
+          }
+          safeOpts[k] = q.options[k];
+        }
+        if (Object.keys(safeOpts).length < 2) {
+          errors.push(`${q.id}: servono almeno 2 opzioni.`);
+        }
+        if (typeof q.answer !== "string" || !Object.hasOwn(safeOpts, q.answer)) {
+          errors.push(`${q.id}: chiave answer (${q.answer}) assente in options.`);
+        }
+        if (!["untested", "valid", "stale_after_edit"].includes(q.ctt_status)) {
+          errors.push(`${q.id}: ctt_status non valido (${q.ctt_status}).`);
+        }
+      }
+      return errors;
+    }
+
+    function getBatteryMap() {
+      const m = new Map();
+      if (!state.db) return m;
+      for (const b of state.db.batteries) m.set(b.battery_id, b);
+      return m;
+    }
+
+    function getLatestValidAnalysis(q) {
+      if (!q || q.ctt_status !== "valid" || !Array.isArray(q.item_analysis) || q.item_analysis.length === 0) {
+        return null;
+      }
+      const bMap = getBatteryMap();
+      const sorted = [...q.item_analysis].sort((a, b) => {
+        const da = (bMap.get(a.battery_id)?.date) || "";
+        const db = (bMap.get(b.battery_id)?.date) || "";
+        return db.localeCompare(da);
+      });
+      return sorted[0];
+    }
+
+    function showDialog({ title, bodyNodes, buttons }) {
+      const dlg = document.getElementById("appDialog");
+      document.getElementById("dialogTitle").textContent = title;
+      const body = document.getElementById("dialogBody");
+      const actions = document.getElementById("dialogActions");
+      clearNode(body);
+      clearNode(actions);
+      for (const n of bodyNodes) {
+        body.appendChild(typeof n === "string" ? el("p", { textContent: n }) : n);
+      }
+      return new Promise((resolve) => {
+        const closeWith = (val) => {
+          dlg.close();
+          resolve(val);
+        };
+        for (const btn of buttons) {
+          actions.appendChild(
+            el("button", {
+              type: "button",
+              className: btn.className || "",
+              textContent: btn.label,
+              onClick: () => closeWith(btn.value)
+            })
+          );
+        }
+        dlg.addEventListener("cancel", () => resolve(null), { once: true });
+        dlg.showModal();
+      });
+    }
+
+    function updateStatusBar() {
+      const bar = document.getElementById("statusBar");
+      const text = document.getElementById("statusText");
+      const badge = document.getElementById("dirtyBadge");
+      const countBadge = document.getElementById("dbCountBadge");
+      const btnSave = document.getElementById("btnSaveJson");
+
+      if (!state.db) {
+        bar.classList.remove("dirty");
+        text.textContent = "Nessun database caricato. Carica un file .json oppure prova l'esempio dimostrativo.";
+        badge.className = "badge neutral";
+        badge.textContent = "In attesa";
+        countBadge.textContent = "0 domande";
+        btnSave.disabled = true;
+        return;
+      }
+
+      btnSave.disabled = false;
+      const nQ = state.db.questions.length;
+      const nUsed = state.db.questions.filter(q => q.usage_history.length > 0).length;
+      countBadge.textContent = `${nQ} domande (${nUsed} usate, ${nQ - nUsed} mai usate)`;
+
+      if (state.isDirty) {
+        bar.classList.add("dirty");
+        text.textContent = `Database attivo: ${state.db.database_name} (${state.fileName || "nuovo"}) — Modifiche presenti in memoria: usa "Salva Database (.json)" per scaricare la copia aggiornata.`;
+        badge.className = "badge warn";
+        badge.textContent = "Modifiche non salvate";
+      } else {
+        bar.classList.remove("dirty");
+        text.textContent = `Database attivo: ${state.db.database_name} (${state.fileName || "in memoria"})`;
+        badge.className = "badge ok";
+        badge.textContent = "Allineato";
+      }
+    }
+
+    async function confirmDiscardDirty() {
+      if (!state.isDirty) return true;
+      const res = await showDialog({
+        title: "Modifiche non salvate",
+        bodyNodes: [
+          "Hai apportato modifiche non ancora scaricate in un file .json.",
+          "Se continui ora, le modifiche non salvate andranno perse."
+        ],
+        buttons: [
+          { label: "Annulla", value: false },
+          { label: "Scarta modifiche e continua", value: true, className: "danger" }
+        ]
+      });
+      return res === true;
+    }
+
+    function loadDatabaseObject(rawObj, sourceLabel) {
+      const errs = validateDatabase(rawObj);
+      if (errs.length > 0) {
+        showDialog({
+          title: "Database JSON non valido",
+          bodyNodes: [
+            "Il file selezionato non rispetta la specifica schema v1.0.0:",
+            el("ul", {}, errs.slice(0, 8).map(e => el("li", { textContent: e })))
+          ],
+          buttons: [{ label: "Chiudi", value: "ok", className: "primary" }]
+        });
+        return;
+      }
+      state.db = rawObj;
+      state.fileName = sourceLabel;
+      state.isDirty = false;
+      state.selectedIds = [];
+      state.expandedIds.clear();
+      populateBatteryFilter();
+      resetEditor();
+      renderAll();
+    }
+
+    function populateBatteryFilter() {
+      const sel = document.getElementById("filterBattery");
+      clearNode(sel);
+      sel.appendChild(el("option", { value: "all", textContent: "Tutte le batterie" }));
+      if (!state.db) return;
+      for (const b of state.db.batteries) {
+        sel.appendChild(el("option", {
+          value: b.battery_id,
+          textContent: `${b.date} — ${b.name}`
+        }));
+      }
+    }
+
+    function getFilteredQuestions() {
+      if (!state.db) return [];
+      const search = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const usage = document.getElementById("filterUsage").value;
+      const ctt = document.getElementById("filterCtt").value;
+      const bat = document.getElementById("filterBattery").value;
+      const minDVal = document.getElementById("filterMinD").value;
+      const maxPVal = document.getElementById("filterMaxP").value;
+      const sortBy = document.getElementById("sortBy").value;
+
+      const minD = minDVal === "" ? null : Number(minDVal);
+      const maxP = maxPVal === "" ? null : Number(maxPVal);
+
+      const list = state.db.questions.filter(q => {
+        if (search) {
+          const hay = `${q.id} ${q.stem} ${q.topic} ${q.notes} ${(q.tags || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        if (usage === "used" && q.usage_history.length === 0) return false;
+        if (usage === "unused" && q.usage_history.length > 0) return false;
+        if (ctt !== "all" && q.ctt_status !== ctt) return false;
+        if (bat !== "all" && !q.usage_history.some(u => u.battery_id === bat)) return false;
+
+        const ia = getLatestValidAnalysis(q);
+        if (minD !== null) {
+          if (!ia || ia.D === null || ia.D < minD) return false;
+        }
+        if (maxP !== null) {
+          if (!ia || ia.P > maxP) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const iaA = getLatestValidAnalysis(a);
+        const iaB = getLatestValidAnalysis(b);
+        if (sortBy === "d_desc") return (iaB?.D ?? -9) - (iaA?.D ?? -9);
+        if (sortBy === "p_asc") return (iaA?.P ?? 9) - (iaB?.P ?? 9);
+        if (sortBy === "p_desc") return (iaB?.P ?? -9) - (iaA?.P ?? -9);
+        if (sortBy === "r_desc") return (iaB?.r_pb_corrected ?? -9) - (iaA?.r_pb_corrected ?? -9);
+        return a.id.localeCompare(b.id);
+      });
+
+      return list;
+    }
+
+    function renderQuestionList() {
+      const container = document.getElementById("questionList");
+      const summary = document.getElementById("catalogSummary");
+      clearNode(container);
+
+      if (!state.db) {
+        summary.textContent = "Nessun database attivo.";
+        return;
+      }
+
+      const filtered = getFilteredQuestions();
+      summary.textContent = `Visualizzate ${filtered.length} domande su ${state.db.questions.length} totali.`;
+      const bMap = getBatteryMap();
+      const selectedSet = new Set(state.selectedIds);
+
+      if (filtered.length === 0) {
+        container.appendChild(el("div", { className: "alert info", textContent: "Nessuna domanda corrisponde ai filtri selezionati." }));
+        return;
+      }
+
+      for (const q of filtered) {
+        const isSel = selectedSet.has(q.id);
+        const isExp = state.expandedIds.has(q.id);
+        const ia = getLatestValidAnalysis(q);
+
+        const badges = [el("span", { className: "badge neutral", textContent: q.id })];
+        if (q.usage_history.length > 0) {
+          const lastUh = q.usage_history[q.usage_history.length - 1];
+          const bat = bMap.get(lastUh.battery_id);
+          badges.push(el("span", {
+            className: "badge ok",
+            textContent: `Usata (${bat ? bat.date : lastUh.battery_id} · ${lastUh.question_order})`
+          }));
+        } else {
+          badges.push(el("span", { className: "badge neutral", textContent: "Mai usata" }));
+        }
+
+        if (q.ctt_status === "stale_after_edit") {
+          badges.push(el("span", { className: "badge warn", textContent: "Modificata (storico non valido)" }));
+        }
+        if (ia) {
+          badges.push(el("span", { className: "badge neutral", textContent: `P=${fmt(ia.P)}` }));
+          badges.push(el("span", {
+            className: ia.D !== null && ia.D >= 0.30 ? "badge ok" : "badge warn",
+            textContent: `D=${fmt(ia.D)}`
+          }));
+          badges.push(el("span", {
+            className: ia.r_pb_corrected !== null && ia.r_pb_corrected < 0 ? "badge danger" : "badge neutral",
+            textContent: `r=${fmt(ia.r_pb_corrected)}`
+          }));
+        }
+        if (q.topic) {
+          badges.push(el("span", { className: "badge neutral", textContent: q.topic }));
+        }
+
+        const btnSelect = el("button", {
+          type: "button",
+          className: isSel ? "primary" : "",
+          textContent: isSel ? "In batteria ✓" : "+ Aggiungi",
+          onClick: () => toggleSelectQuestion(q.id)
+        });
+        const btnDetails = el("button", {
+          type: "button",
+          textContent: isExp ? "Nascondi dettagli" : "Dettagli & Distrattori",
+          onClick: () => {
+            if (state.expandedIds.has(q.id)) state.expandedIds.delete(q.id);
+            else state.expandedIds.add(q.id);
+            renderQuestionList();
+          }
+        });
+        const btnEdit = el("button", {
+          type: "button",
+          textContent: "Modifica",
+          onClick: () => startEditQuestion(q.id)
+        });
+
+        const card = el("article", { className: `q-card ${isSel ? "selected" : ""}` }, [
+          el("div", { className: "q-head" }, [
+            el("div", { className: "q-meta" }, badges),
+            el("div", { className: "q-actions" }, [btnSelect, btnDetails, btnEdit])
+          ]),
+          el("div", { className: "q-stem", textContent: q.stem })
+        ]);
+
+        if (isExp) {
+          card.appendChild(renderQuestionDetails(q, bMap));
+        }
+
+        container.appendChild(card);
+      }
+    }
+
+    function renderQuestionDetails(q, bMap) {
+      const box = el("div", { className: "q-details" });
+
+      if (q.notes) {
+        box.appendChild(el("p", {}, [el("strong", { textContent: "Note: " }), q.notes]));
+      }
+
+      // Options & latest analysis distractors
+      const latestAny = q.item_analysis.length > 0 ? q.item_analysis[q.item_analysis.length - 1] : null;
+      const optTable = el("table");
+      const thead = el("thead", {}, [
+        el("tr", {}, [
+          el("th", { textContent: "Opz." }),
+          el("th", { textContent: "Testo alternativa" }),
+          el("th", { textContent: "Ruolo" }),
+          el("th", { textContent: "Scelte" }),
+          el("th", { textContent: "% Fascia Alta" }),
+          el("th", { textContent: "% Fascia Bassa" })
+        ])
+      ]);
+      const tbody = el("tbody");
+      for (const k of Object.keys(q.options).sort()) {
+        const isKey = k === q.answer;
+        const dStat = latestAny?.distractors && Object.hasOwn(latestAny.distractors, k) ? latestAny.distractors[k] : null;
+        tbody.appendChild(el("tr", {}, [
+          el("td", { textContent: k }),
+          el("td", { textContent: q.options[k] }),
+          el("td", {}, [el("span", { className: isKey ? "badge ok" : "badge neutral", textContent: isKey ? "Chiave corretta" : "Distrattore" })]),
+          el("td", { textContent: dStat ? `${dStat.count} (${(dStat.proportion * 100).toFixed(1)}%)` : "—" }),
+          el("td", { textContent: dStat && dStat.p_upper !== null ? `${(dStat.p_upper * 100).toFixed(1)}%` : "—" }),
+          el("td", { textContent: dStat && dStat.p_lower !== null ? `${(dStat.p_lower * 100).toFixed(1)}%` : "—" })
+        ]));
+      }
+      optTable.appendChild(thead);
+      optTable.appendChild(tbody);
+      box.appendChild(optTable);
+
+      if (q.item_analysis.length > 0) {
+        if (q.ctt_status === "stale_after_edit") {
+          box.appendChild(el("div", {
+            className: "alert warn",
+            textContent: "Attenzione: questa domanda è stata modificata dopo l'analisi. I dati sotto riportati si riferiscono alla formulazione precedente."
+          }));
+        }
+        const iaTable = el("table");
+        iaTable.appendChild(el("thead", {}, [
+          el("tr", {}, [
+            el("th", { textContent: "Batteria" }),
+            el("th", { textContent: "Data" }),
+            el("th", { textContent: "N" }),
+            el("th", { textContent: "Esatte" }),
+            el("th", { textContent: "P" }),
+            el("th", { textContent: "1-P" }),
+            el("th", { textContent: "D" }),
+            el("th", { textContent: "r_pb tot" }),
+            el("th", { textContent: "r_pb corr" }),
+            el("th", { textContent: "DP" }),
+            el("th", { textContent: "Omiss." })
+          ])
+        ]));
+        const iaBody = el("tbody");
+        for (const ia of q.item_analysis) {
+          const bat = bMap.get(ia.battery_id);
+          iaBody.appendChild(el("tr", {}, [
+            el("td", { textContent: bat ? bat.name : ia.battery_id }),
+            el("td", { textContent: bat ? bat.date : "—" }),
+            el("td", { textContent: String(ia.n) }),
+            el("td", { textContent: String(ia.correct) }),
+            el("td", { textContent: fmt(ia.P) }),
+            el("td", { textContent: fmt(ia.difficulty_1_minus_P) }),
+            el("td", { textContent: fmt(ia.D) }),
+            el("td", { textContent: fmt(ia.r_pb_total) }),
+            el("td", { textContent: fmt(ia.r_pb_corrected) }),
+            el("td", { textContent: fmt(ia.DP_4pq) }),
+            el("td", { textContent: String(ia.explicit_omissions) })
+          ]));
+        }
+        iaTable.appendChild(iaBody);
+        box.appendChild(iaTable);
+      }
+      return box;
+    }
+
+    function toggleSelectQuestion(qid) {
+      const idx = state.selectedIds.indexOf(qid);
+      if (idx >= 0) state.selectedIds.splice(idx, 1);
+      else state.selectedIds.push(qid);
+      renderQuestionList();
+      renderComposer();
+    }
+
+    function renderComposer() {
+      const countEl = document.getElementById("compCount");
+      const covEl = document.getElementById("compCoverage");
+      const pEl = document.getElementById("compMeanP");
+      const dEl = document.getElementById("compMeanD");
+      const warnBox = document.getElementById("composerWarnings");
+      const listEl = document.getElementById("selectedList");
+      const btnExport = document.getElementById("btnExportAiken");
+
+      clearNode(warnBox);
+      clearNode(listEl);
+
+      if (!state.db) {
+        countEl.textContent = "0";
+        covEl.textContent = "0 / 0";
+        pEl.textContent = "n.d.";
+        dEl.textContent = "n.d.";
+        btnExport.disabled = true;
+        return;
+      }
+
+      const qMap = new Map(state.db.questions.map(q => [q.id, q]));
+      state.selectedIds = state.selectedIds.filter(id => qMap.has(id));
+      const selected = state.selectedIds.map(id => qMap.get(id));
+
+      countEl.textContent = String(selected.length);
+      btnExport.disabled = selected.length === 0;
+
+      const calibrated = [];
+      let ceilingCount = 0;
+      for (const q of selected) {
+        const ia = getLatestValidAnalysis(q);
+        if (ia) {
+          calibrated.push(ia);
+          if (ia.P > 0.85) ceilingCount += 1;
+        }
+      }
+
+      covEl.textContent = `${calibrated.length} / ${selected.length}`;
+      if (calibrated.length > 0) {
+        const meanP = calibrated.reduce((acc, x) => acc + x.P, 0) / calibrated.length;
+        pEl.textContent = meanP.toFixed(3);
+        const withD = calibrated.filter(x => x.D !== null);
+        dEl.textContent = withD.length > 0
+          ? (withD.reduce((acc, x) => acc + x.D, 0) / withD.length).toFixed(3)
+          : "n.d.";
+        if (ceilingCount > calibrated.length / 2) {
+          warnBox.appendChild(el("div", {
+            className: "alert warn",
+            textContent: `Attenzione effetto soffitto: ${ceilingCount} item calibrati su ${calibrated.length} hanno P > 0.85.`
+          }));
+        }
+      } else {
+        pEl.textContent = "n.d.";
+        dEl.textContent = "n.d.";
+      }
+
+      selected.forEach((q, idx) => {
+        const li = el("li", { className: "selected-item" }, [
+          el("span", { className: "selected-item-title", textContent: `${idx + 1}. [${q.id}] ${q.stem}` }),
+          el("button", {
+            type: "button",
+            textContent: "↑",
+            disabled: idx === 0,
+            title: "Sposta su",
+            onClick: () => {
+              [state.selectedIds[idx - 1], state.selectedIds[idx]] = [state.selectedIds[idx], state.selectedIds[idx - 1]];
+              renderComposer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            textContent: "↓",
+            disabled: idx === selected.length - 1,
+            title: "Sposta giù",
+            onClick: () => {
+              [state.selectedIds[idx + 1], state.selectedIds[idx]] = [state.selectedIds[idx], state.selectedIds[idx + 1]];
+              renderComposer();
+            }
+          }),
+          el("button", {
+            type: "button",
+            textContent: "×",
+            title: "Rimuovi",
+            onClick: () => toggleSelectQuestion(q.id)
+          })
+        ]);
+        listEl.appendChild(li);
+      });
+    }
+
+    // Aiken validator & formatter
+    function validateAndFormatAiken(questions) {
+      const errors = [];
+      const warnings = [];
+      const blocks = [];
+
+      const prefixTrap = /^[A-Z][.)]\s/;
+      const answerTrap = /^ANSWER:/;
+      const htmlTagLike = /<\/?[a-zA-Z][^>]*>/;
+
+      for (const q of questions) {
+        const cleanStem = q.stem.replace(/\r?\n+/g, " ").replace(/\s+/g, " ").trim();
+        if (cleanStem !== q.stem.trim()) {
+          warnings.push(`${q.id}: a capo nel testo della domanda convertiti in spazi singoli.`);
+        }
+        if (!cleanStem) errors.push(`${q.id}: testo domanda vuoto.`);
+        if (prefixTrap.test(cleanStem) || answerTrap.test(cleanStem)) {
+          errors.push(`${q.id}: il testo inizia con un prefisso Aiken riservato (A./A)/ANSWER:).`);
+        }
+        if (htmlTagLike.test(cleanStem)) {
+          errors.push(`${q.id}: rilevato possibile tag HTML nello stem; rimuoverlo nell'editor prima dell'export.`);
+        }
+
+        const keys = Object.keys(q.options).sort();
+        if (keys.length < 2 || keys.length > 26) {
+          errors.push(`${q.id}: numero di opzioni non valido (${keys.length}).`);
+          continue;
+        }
+        for (let i = 0; i < keys.length; i++) {
+          const expected = String.fromCharCode(65 + i);
+          if (keys[i] !== expected) {
+            errors.push(`${q.id}: le opzioni devono essere contigue a partire da A (trovato ${keys.join(",")}).`);
+            break;
+          }
+        }
+        if (!keys.includes(q.answer)) {
+          errors.push(`${q.id}: chiave ANSWER (${q.answer}) non presente tra le opzioni.`);
+        }
+
+        const lines = [cleanStem];
+        for (const k of keys) {
+          const cleanOpt = q.options[k].replace(/\r?\n+/g, " ").replace(/\s+/g, " ").trim();
+          if (cleanOpt !== q.options[k].trim()) {
+            warnings.push(`${q.id} (${k}): a capo nell'opzione convertiti in spazi singoli.`);
+          }
+          if (!cleanOpt) errors.push(`${q.id} (${k}): opzione vuota.`);
+          if (prefixTrap.test(cleanOpt) || answerTrap.test(cleanOpt)) {
+            errors.push(`${q.id} (${k}): l'opzione inizia con un prefisso Aiken riservato.`);
+          }
+          if (htmlTagLike.test(cleanOpt)) {
+            errors.push(`${q.id} (${k}): rilevato possibile tag HTML nell'opzione.`);
+          }
+          lines.push(`${k}) ${cleanOpt}`);
+        }
+        lines.push(`ANSWER: ${q.answer}`);
+        blocks.push(lines.join("\n"));
+      }
+
+      return { errors, warnings, outputText: blocks.join("\n\n") + "\n" };
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Editor logic
+    function resetEditor() {
+      state.editingId = null;
+      state.editorOptions = [
+        { key: "A", text: "" },
+        { key: "B", text: "" },
+        { key: "C", text: "" },
+        { key: "D", text: "" }
+      ];
+      state.editorAnswer = "A";
+      document.getElementById("editorHeading").textContent = "Nuova Domanda";
+      document.getElementById("editorModeBanner").hidden = true;
+      document.getElementById("editorError").hidden = true;
+      document.getElementById("edStem").value = "";
+      document.getElementById("edTopic").value = "";
+      document.getElementById("edTags").value = "";
+      document.getElementById("edNotes").value = "";
+      renderEditorOptions();
+    }
+
+    function renderEditorOptions() {
+      const box = document.getElementById("optionsContainer");
+      clearNode(box);
+      state.editorOptions.forEach((opt, idx) => {
+        const keyLetter = String.fromCharCode(65 + idx);
+        opt.key = keyLetter;
+        const row = el("div", { className: "option-row" }, [
+          el("input", {
+            type: "radio",
+            name: "edCorrect",
+            value: keyLetter,
+            checked: state.editorAnswer === keyLetter ? "checked" : null,
+            "aria-label": `Imposta ${keyLetter} come risposta corretta`,
+            onChange: () => { state.editorAnswer = keyLetter; }
+          }),
+          el("strong", { textContent: `${keyLetter})` }),
+          el("input", {
+            type: "text",
+            value: opt.text,
+            placeholder: `Testo opzione ${keyLetter}`,
+            "aria-label": `Testo opzione ${keyLetter}`,
+            onInput: (e) => { opt.text = e.target.value; }
+          }),
+          el("button", {
+            type: "button",
+            textContent: "Rimuovi",
+            disabled: state.editorOptions.length <= 2,
+            onClick: () => {
+              state.editorOptions.splice(idx, 1);
+              if (state.editorAnswer === keyLetter || state.editorAnswer.charCodeAt(0) - 65 >= state.editorOptions.length) {
+                state.editorAnswer = "A";
+              }
+              renderEditorOptions();
+            }
+          })
+        ]);
+        if (state.editorAnswer === keyLetter) row.firstChild.checked = true;
+        box.appendChild(row);
+      });
+    }
+
+    function startEditQuestion(qid) {
+      if (!state.db) return;
+      const q = state.db.questions.find(x => x.id === qid);
+      if (!q) return;
+      state.editingId = q.id;
+      document.getElementById("editorHeading").textContent = `Modifica Domanda (${q.id})`;
+      const banner = document.getElementById("editorModeBanner");
+      if (q.ctt_status === "valid") {
+        banner.textContent = "Questa domanda ha dati CTT validi. Se modifichi testo, opzioni o chiave potrai scegliere se duplicarla come nuova domanda non testata oppure mantenere lo storico marcandolo come non più valido.";
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+      }
+      document.getElementById("editorError").hidden = true;
+      document.getElementById("edStem").value = q.stem;
+      document.getElementById("edTopic").value = q.topic || "";
+      document.getElementById("edTags").value = (q.tags || []).join(", ");
+      document.getElementById("edNotes").value = q.notes || "";
+      state.editorOptions = Object.keys(q.options).sort().map(k => ({ key: k, text: q.options[k] }));
+      state.editorAnswer = q.answer;
+      renderEditorOptions();
+      activateTab("tab-editor");
+    }
+
+    async function handleSaveQuestion(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("editorError");
+      errBox.hidden = true;
+      if (!state.db) {
+        errBox.textContent = "Carica o crea prima un database.";
+        errBox.hidden = false;
+        return;
+      }
+
+      const stem = document.getElementById("edStem").value.trim();
+      const topic = document.getElementById("edTopic").value.trim();
+      const notes = document.getElementById("edNotes").value.trim();
+      const tags = document.getElementById("edTags").value.split(",").map(s => s.trim()).filter(Boolean);
+
+      if (!stem) {
+        errBox.textContent = "Il testo della domanda è obbligatorio.";
+        errBox.hidden = false;
+        return;
+      }
+      const options = {};
+      for (let i = 0; i < state.editorOptions.length; i++) {
+        const k = String.fromCharCode(65 + i);
+        const val = state.editorOptions[i].text.trim();
+        if (!val) {
+          errBox.textContent = `Il testo dell'opzione ${k} non può essere vuoto.`;
+          errBox.hidden = false;
+          return;
+        }
+        options[k] = val;
+      }
+
+      if (!state.editingId) {
+        const newId = `USR_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`;
+        state.db.questions.push({
+          id: newId,
+          stem,
+          options,
+          answer: state.editorAnswer,
+          topic,
+          notes,
+          tags,
+          usage_history: [],
+          ctt_status: "untested",
+          item_analysis: []
+        });
+      } else {
+        const q = state.db.questions.find(x => x.id === state.editingId);
+        if (!q) return;
+
+        const contentChanged =
+          q.stem !== stem ||
+          q.answer !== state.editorAnswer ||
+          JSON.stringify(q.options) !== JSON.stringify(options);
+
+        if (contentChanged && q.ctt_status === "valid") {
+          const choice = await showDialog({
+            title: "Protezione integrità statistica (CTT)",
+            bodyNodes: [
+              `La domanda ${q.id} possiede un'analisi docimologica valida.`,
+              "Modificare il testo, le alternative o la chiave rende le statistiche storiche non più valide per la nuova formulazione."
+            ],
+            buttons: [
+              { label: "Annulla", value: "cancel" },
+              { label: "Duplica come nuova domanda (consigliato)", value: "duplicate", className: "primary" },
+              { label: "Modifica e marca storico non valido", value: "stale", className: "danger" }
+            ]
+          });
+          if (!choice || choice === "cancel") return;
+          if (choice === "duplicate") {
+            const newId = `USR_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`;
+            state.db.questions.push({
+              id: newId,
+              stem,
+              options,
+              answer: state.editorAnswer,
+              topic,
+              notes,
+              tags,
+              usage_history: [],
+              ctt_status: "untested",
+              item_analysis: []
+            });
+          } else if (choice === "stale") {
+            q.stem = stem;
+            q.options = options;
+            q.answer = state.editorAnswer;
+            q.topic = topic;
+            q.notes = notes;
+            q.tags = tags;
+            q.ctt_status = "stale_after_edit";
+          }
+        } else {
+          q.stem = stem;
+          q.options = options;
+          q.answer = state.editorAnswer;
+          q.topic = topic;
+          q.notes = notes;
+          q.tags = tags;
+        }
+      }
+
+      state.db.updated_at = new Date().toISOString();
+      state.isDirty = true;
+      resetEditor();
+      renderAll();
+      activateTab("tab-catalog");
+    }
+
+    // Accessible tab switching
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function activateTab(tabId) {
+      for (const t of tabs) {
+        const active = t.id === tabId;
+        t.setAttribute("aria-selected", String(active));
+        t.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        panel.hidden = !active;
+      }
+    }
+    tabs.forEach((t, idx) => {
+      t.addEventListener("click", () => activateTab(t.id));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          activateTab(next.id);
+        } else if (e.key === "ArrowLeft") {
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          activateTab(prev.id);
+        }
+      });
+    });
+
+    function renderAll() {
+      updateStatusBar();
+      renderQuestionList();
+      renderComposer();
+    }
+
+    // Wire events
+    document.getElementById("fileInputJson").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      if (!(await confirmDiscardDirty())) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        loadDatabaseObject(parsed, file.name);
+      } catch (err) {
+        showDialog({
+          title: "Errore di lettura JSON",
+          bodyNodes: [String(err)],
+          buttons: [{ label: "Chiudi", value: "ok", className: "primary" }]
+        });
+      }
+    });
+
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      if (!(await confirmDiscardDirty())) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        loadDatabaseObject(parsed, file.name);
+      } catch (err) {
+        showDialog({
+          title: "Errore di lettura JSON",
+          bodyNodes: [String(err)],
+          buttons: [{ label: "Chiudi", value: "ok", className: "primary" }]
+        });
+      }
+    });
+
+    document.getElementById("btnLoadSample").addEventListener("click", async () => {
+      if (!(await confirmDiscardDirty())) return;
+      loadDatabaseObject(deepClone(SAMPLE_DB), "sample-database.json");
+    });
+
+    document.getElementById("btnNewDb").addEventListener("click", async () => {
+      if (!(await confirmDiscardDirty())) return;
+      const input = el("input", { type: "text", value: "Nuova Banca Dati Domande", style: "width:100%;padding:8px;" });
+      const res = await showDialog({
+        title: "Nuovo database vuoto",
+        bodyNodes: ["Inserisci il nome del nuovo database:", input],
+        buttons: [
+          { label: "Annulla", value: null },
+          { label: "Crea", value: "create", className: "primary" }
+        ]
+      });
+      if (res !== "create") return;
+      const name = input.value.trim() || "Nuova Banca Dati Domande";
+      loadDatabaseObject({
+        schema_version: "1.0.0",
+        database_name: name,
+        updated_at: new Date().toISOString(),
+        batteries: [],
+        questions: []
+      }, "nuovo_database.json");
+      state.isDirty = true;
+      updateStatusBar();
+    });
+
+    document.getElementById("btnSaveJson").addEventListener("click", () => {
+      if (!state.db) return;
+      state.db.updated_at = new Date().toISOString();
+      const outName = state.fileName && state.fileName.endsWith(".json")
+        ? state.fileName
+        : "database_domande.json";
+      downloadTextFile(outName, JSON.stringify(state.db, null, 2), "application/json");
+      state.isDirty = false;
+      updateStatusBar();
+      showDialog({
+        title: "Database scaricato",
+        bodyNodes: [
+          `Il file "${outName}" è stato scaricato nella cartella Download del browser.`,
+          "Ricorda: lavorando in locale il browser crea un nuovo file scaricato e non sovrascrive automaticamente la copia originale su disco."
+        ],
+        buttons: [{ label: "Ho capito", value: "ok", className: "primary" }]
+      });
+    });
+
+    for (const id of ["filterSearch", "filterUsage", "filterCtt", "filterBattery", "filterMinD", "filterMaxP", "sortBy"]) {
+      document.getElementById(id).addEventListener("input", renderQuestionList);
+      document.getElementById(id).addEventListener("change", renderQuestionList);
+    }
+
+    document.getElementById("presetGoodD").addEventListener("click", () => {
+      if (!state.db) return;
+      const set = new Set(state.selectedIds);
+      for (const q of state.db.questions) {
+        const ia = getLatestValidAnalysis(q);
+        if (ia && ia.D !== null && ia.D >= 0.30) set.add(q.id);
+      }
+      state.selectedIds = Array.from(set);
+      renderQuestionList();
+      renderComposer();
+    });
+
+    document.getElementById("presetNoCeiling").addEventListener("click", () => {
+      if (!state.db) return;
+      const qMap = new Map(state.db.questions.map(q => [q.id, q]));
+      state.selectedIds = state.selectedIds.filter(id => {
+        const ia = getLatestValidAnalysis(qMap.get(id));
+        return !(ia && ia.P === 1.0);
+      });
+      renderQuestionList();
+      renderComposer();
+    });
+
+    document.getElementById("presetRandomUnused").addEventListener("click", async () => {
+      if (!state.db) return;
+      const selSet = new Set(state.selectedIds);
+      const pool = state.db.questions.filter(q => q.usage_history.length === 0 && !selSet.has(q.id));
+      if (pool.length === 0) {
+        showDialog({
+          title: "Nessuna domanda disponibile",
+          bodyNodes: ["Non ci sono altre domande mai usate fuori dalla batteria corrente."],
+          buttons: [{ label: "Chiudi", value: "ok", className: "primary" }]
+        });
+        return;
+      }
+      const numInput = el("input", { type: "number", min: "1", max: String(pool.length), value: String(Math.min(5, pool.length)), style: "width:100%;padding:8px;" });
+      const res = await showDialog({
+        title: "Pesca casuale domande mai usate",
+        bodyNodes: [`Disponibili: ${pool.length}. Quante domande vuoi aggiungere?`, numInput],
+        buttons: [
+          { label: "Annulla", value: null },
+          { label: "Aggiungi", value: "ok", className: "primary" }
+        ]
+      });
+      if (res !== "ok") return;
+      const n = Math.max(1, Math.min(pool.length, Number(numInput.value) || 0));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      for (const q of pool.slice(0, n)) state.selectedIds.push(q.id);
+      renderQuestionList();
+      renderComposer();
+    });
+
+    document.getElementById("btnClearBattery").addEventListener("click", () => {
+      state.selectedIds = [];
+      renderQuestionList();
+      renderComposer();
+    });
+
+    document.getElementById("btnExportAiken").addEventListener("click", async () => {
+      if (!state.db || state.selectedIds.length === 0) return;
+      const qMap = new Map(state.db.questions.map(q => [q.id, q]));
+      const chosen = state.selectedIds.map(id => qMap.get(id)).filter(Boolean);
+      const { errors, warnings, outputText } = validateAndFormatAiken(chosen);
+
+      if (errors.length > 0) {
+        showDialog({
+          title: "Export Aiken bloccato — Errori di formato",
+          bodyNodes: [
+            "Correggi i seguenti problemi prima di esportare per Moodle:",
+            el("ul", {}, errors.map(er => el("li", { textContent: er })))
+          ],
+          buttons: [{ label: "Chiudi", value: "ok", className: "primary" }]
+        });
+        return;
+      }
+
+      if (warnings.length > 0) {
+        const go = await showDialog({
+          title: "Normalizzazione automatica Aiken",
+          bodyNodes: [
+            "Sono stati normalizzati alcuni caratteri di fine riga per rispettare il formato Moodle Aiken:",
+            el("ul", {}, warnings.slice(0, 8).map(w => el("li", { textContent: w })))
+          ],
+          buttons: [
+            { label: "Annulla", value: false },
+            { label: "Scarica comunque (.txt)", value: true, className: "primary" }
+          ]
+        });
+        if (!go) return;
+      }
+
+      downloadTextFile("batteria_moodle_aiken.txt", outputText, "text/plain;charset=utf-8");
+    });
+
+    document.getElementById("btnAddOption").addEventListener("click", () => {
+      if (state.editorOptions.length >= 26) return;
+      state.editorOptions.push({ key: String.fromCharCode(65 + state.editorOptions.length), text: "" });
+      renderEditorOptions();
+    });
+
+    document.getElementById("questionForm").addEventListener("submit", handleSaveQuestion);
+    document.getElementById("btnResetEditor").addEventListener("click", resetEditor);
+
+    window.addEventListener("beforeunload", (e) => {
+      if (state.isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    resetEditor();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
