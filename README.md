@@ -1,8 +1,14 @@
 # Item Bank Manager
 
-Applicazione web standalone offline (`HTML/CSS/JS`) e toolkit Python per la gestione di banche dati di domande a scelta multipla, la consultazione di indici docimologici (CTT item analysis), la composizione di batterie d'esame e l'esportazione in formato **Moodle Aiken (`.txt`)**.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?logo=githubpages&logoColor=white)](https://bonavolonta.github.io/item-bank-manager/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24631647.svg)](https://doi.org/10.5281/zenodo.24631647)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Separazione Codice / Dati**: questo repository contiene esclusivamente l'applicativo generico, lo schema formale del database (`schema/item-bank.schema.json`), gli strumenti Python e un esempio dimostrativo sintetico (`examples/sample-database.json`). I database reali dei singoli corsi restano file `.json` locali sul computer del docente.
+Applicazione web standalone (`HTML/CSS/JS`) e toolkit Python per la gestione di banche dati di domande a scelta multipla, la consultazione di indici docimologici (CTT item analysis), la composizione di batterie d'esame e l'esportazione in formato **Moodle Aiken (`.txt`)**.
+
+🌐 **Versione Online**: [https://bonavolonta.github.io/item-bank-manager/](https://bonavolonta.github.io/item-bank-manager/)
+
+> **Separazione Codice / Dati & Privacy Client-Side**: questo repository contiene esclusivamente l'applicativo generico, lo schema formale del database (`schema/item-bank.schema.json`), gli strumenti Python e un esempio dimostrativo sintetico (`examples/sample-database.json`). Sia aprendo `index.html` in locale sia collegandosi alla versione online su GitHub Pages, l'applicazione opera **al 100% nel browser del client** (zero server backend, zero tracciamento o invio di file su rete). I database reali dei singoli corsi restano file `.json` privati sul computer locale del docente.
 
 ## Funzionalità principali
 - Apertura immediata via `file://` (`index.html`) senza server né dipendenze esterne.
