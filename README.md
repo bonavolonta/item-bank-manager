@@ -16,7 +16,7 @@ Applicazione web standalone (`HTML/CSS/JS`) e toolkit Python per la gestione di 
 - Consultazione completa per item: testo, alternative, chiave, distrattori per fascia alta/bassa, storico delle batterie e date di utilizzo, indici `P`, `1-P`, `D`, `r_pb_total`, `r_pb_corrected`, `DP_4pq`, omissioni.
 - Aggiunta e modifica di quesiti con protezione dell'integrità statistica (`duplicazione` o stato `stale_after_edit`).
 - Compositore batteria con metriche medie sui soli item calibrati, preset rapidi e validatore/exporter Moodle Aiken (`.txt` UTF-8 senza BOM).
-- Guida integrata agli indicatori docimologici con intervalli min–max e soglie interpretative.
+- Sezione "Guida indicatori" integrata con intervalli min–max, condizioni di non stimabilità e note metodologiche sulle soglie.
 
 ## Documentazione & Citazione
 - [Specifica del Database JSON e uso di `build_database.py`](docs/DATABASE_SPEC.md)

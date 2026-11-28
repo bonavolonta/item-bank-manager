@@ -495,7 +495,7 @@
     <div class="tablist" role="tablist" aria-label="Sezioni applicativo">
       <button id="tab-catalog" type="button" role="tab" aria-selected="true" aria-controls="panel-catalog">1. Catalogo &amp; Compositore Batteria</button>
       <button id="tab-editor" type="button" role="tab" aria-selected="false" aria-controls="panel-editor" tabindex="-1">2. Aggiungi / Modifica Domanda</button>
-      <button id="tab-guide" type="button" role="tab" aria-selected="false" aria-controls="panel-guide" tabindex="-1">3. Guida Indicatori Docimologici</button>
+      <button id="tab-guide" type="button" role="tab" aria-selected="false" aria-controls="panel-guide" tabindex="-1">3. Guida indicatori</button>
     </div>
 
     <!-- PANEL 1: CATALOG + COMPOSER -->
@@ -654,8 +654,11 @@
     <!-- PANEL 3: GUIDE -->
     <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
       <div class="card" style="margin-bottom:14px;">
-        <h2 style="margin-top:0;">Guida agli Indicatori Docimologici</h2>
-        <p class="subtitle">Definizione, intervallo teorico (min–max) e criteri interpretativi usati per la lettura delle batterie secondo la Teoria Classica dei Test (profilo <code>dossier_6_2</code>).</p>
+        <h2 style="margin-top:0;">Guida indicatori</h2>
+        <p class="subtitle">Definizione, intervallo teorico (min–max), condizioni di non stimabilità e criteri interpretativi usati per la lettura delle batterie secondo la Teoria Classica dei Test (profilo <code>dossier_6_2</code>).</p>
+        <div class="alert info" style="margin-top:10px;">
+          <strong>Nota comune sulle soglie interpretative</strong>: «Le soglie sono indicative, dipendono dalle caratteristiche della prova e del campione e non costituiscono criteri automatici di accettazione o esclusione degli item».
+        </div>
       </div>
 
       <div class="guide-grid">
@@ -664,52 +667,64 @@
           <p><strong>Formula</strong>: <code>esatte / N</code> | <strong>Range</strong>: <code>0.000 – 1.000</code></p>
           <p>Indica la proporzione di studenti che hanno risposto correttamente. <code>0.000</code> significa nessuna risposta esatta; <code>1.000</code> significa che tutti hanno risposto correttamente.</p>
           <ul>
-            <li><code>&lt; 0.25</code>: quesito difficile.</li>
-            <li><code>0.35 – 0.75</code>: fascia centrale (difficoltà intermedia).</li>
-            <li><code>&gt; 0.85</code>: quesito facile (possibile effetto soffitto).</li>
+            <li><code>&lt; 0.25</code>: quesito ad elevata difficoltà (bassa facilità).</li>
+            <li><code>0.35 – 0.75</code>: fascia centrale bilanciata (difficoltà intermedia).</li>
+            <li><code>&gt; 0.85</code>: quesito molto facile (possibile effetto soffitto / ceiling).</li>
           </ul>
         </article>
 
         <article class="card">
           <h3>1 − P — Indice di difficoltà</h3>
           <p><strong>Formula</strong>: <code>1 − P</code> | <strong>Range</strong>: <code>0.000 – 1.000</code></p>
-          <p>È il complemento a 1 di <code>P</code>: misura la quota di risposte errate o omesse. Valori prossimi a <code>1.000</code> indicano un quesito molto difficile; valori prossimi a <code>0.000</code> indicano un quesito molto facile.</p>
+          <p>Rappresenta una <strong>convenzione complementare per misurare la difficoltà</strong> rispetto alla prassi docimologica comune che esprime la difficoltà direttamente tramite l'indice di facilità <code>P</code> (dove valori inferiori denotano maggiore difficoltà). Calcolando la quota complementare di risposte errate o omesse, allinea la scala numerica alla direzione verbale di «difficoltà crescente»: <code>0.000</code> denota assenza di errori (massima facilità), mentre <code>1.000</code> indica che nessun allievo ha risposto esattamente (massima difficoltà).</p>
         </article>
 
         <article class="card">
           <h3>D — Indice di discriminazione</h3>
           <p><strong>Formula</strong>: <code>p_upper − p_lower</code> | <strong>Range</strong>: <code>−1.000 – +1.000</code></p>
-          <p>Differenza tra la quota di risposte esatte nel terzo superiore della graduatoria e quella nel terzo inferiore (con parità ai confini incluse). Misura quanto il quesito distingue chi ha ottenuto un risultato complessivo alto da chi lo ha ottenuto basso.</p>
+          <p>Differenza tra la quota di risposte esatte nel gruppo con punteggio alto (terzo superiore del campione, approx. 33%) e in quello con punteggio basso (terzo inferiore).</p>
+          <p><strong>Convenzione per le parità</strong>: nella suddivisione del gruppo nelle fasce di contrasto, la convenzione adottata include tutti i soggetti a pari merito (<em>ties</em>) posizionati sui punteggi di confine.</p>
+          <p><strong>Condizioni di non stimabilità</strong>: l'indice assume valore convenzionale <code>0.000</code> o non è stimabile qualora tutti gli allievi rispondano allo stesso modo (<code>P = 0</code> o <code>P = 1</code>) o non sia possibile isolare fasce distinte per assenza di varianza nel punteggio totale della prova.</p>
           <ul>
-            <li><code>&gt;= 0.40</code>: discriminazione alta / ottima.</li>
-            <li><code>0.30 – 0.39</code>: discriminazione discreta.</li>
+            <li><code>&gt;= 0.40</code>: discriminazione eccellente / alta.</li>
+            <li><code>0.30 – 0.39</code>: discriminazione discreta / buona.</li>
             <li><code>0.20 – 0.29</code>: discriminazione marginale.</li>
-            <li><code>&lt; 0.20</code>: bassa (<code>0.000</code> se tutti rispondono uguale).</li>
-            <li><code>&lt; 0</code>: anomalia inversa (verificare chiave o ambiguità).</li>
+            <li><code>&lt; 0.20</code>: discriminazione debole (<code>0.000</code> se non differenzia le fasce).</li>
+            <li><code>&lt; 0.00</code>: discriminazione inversa (anomalia critica: richiede verifica immediata di chiave o formulazione).</li>
           </ul>
         </article>
 
         <article class="card">
           <h3>r_pb corr — Correlazione punto-biseriale corretta</h3>
-          <p><strong>Formula</strong>: Pearson tra item (0/1) e totale prova <em>meno</em> l'item | <strong>Range</strong>: <code>−1.000 – +1.000</code> (o <code>n.d.</code>)</p>
-          <p>Misura la coerenza del singolo quesito con il resto della prova evitando il contributo meccanico dell'item sul proprio punteggio. Se tutti rispondono uguale (<code>P = 0</code> o <code>P = 1</code>) la varianza è nulla e l'indice risulta <code>n.d.</code>.</p>
+          <p><strong>Formula</strong>: Pearson tra item (0/1) e punteggio totale della prova <em>depurato</em> dell'item (item-rest) | <strong>Range</strong>: <code>−1.000 – +1.000</code> (o <code>n.d.</code>)</p>
+          <p>Misura la coerenza interna e l'omogeneità del quesito rispetto all'intero costrutto, eliminando l'inflazione spuria dovuta all'autocorrelazione (presenza dell'item nel totale).</p>
+          <p><strong>Condizioni di non stimabilità</strong>: il coefficiente non è matematicamente stimabile (denominatore nullo, registrato come <code>n.d.</code>) se la varianza dell'item è nulla (tutti rispondono correttamente con <code>P = 1</code> o tutti sbagliano/omettono con <code>P = 0</code>) oppure se tutti i partecipanti ottengono il medesimo punteggio residuo nel resto della prova.</p>
+          <p><strong>Provenienza delle soglie applicate</strong>: le soglie interpretative derivano dalla letteratura psicometrica classica per la correlazione item-rest (standard APA/AERA/NCME, Ebel &amp; Frisbie, Nunnally &amp; Bernstein):</p>
           <ul>
-            <li><code>&gt; 0.30</code>: buona associazione con il resto del test.</li>
-            <li><code>0.15 – 0.30</code>: associazione moderata.</li>
-            <li><code>&lt; 0.15</code>: associazione debole; <code>&lt; 0</code> richiede verifica prioritaria.</li>
+            <li><code>&gt; 0.30</code>: buona associazione con il resto della prova (item altamente discriminante e coerente).</li>
+            <li><code>0.15 – 0.30</code>: associazione moderata / accettabile.</li>
+            <li><code>&lt; 0.15</code>: associazione debole o trascurabile.</li>
+            <li><code>&lt; 0.00</code>: associazione inversa / negativa (anomalia grave: chi va meglio nel test sbaglia l'item più di chi va peggio).</li>
           </ul>
         </article>
 
         <article class="card">
-          <h3>r_pb totale &amp; DP (4pq)</h3>
-          <p><strong>r_pb totale</strong> (<code>−1.000 – +1.000</code>): correlazione item-totale inclusivo dell'item.</p>
-          <p><strong>DP = 4·P·(1 − P)</strong> (<code>0.000 – 1.000</code>): potere discriminante globale teorico; raggiunge <code>1.000</code> a <code>P = 0.50</code> e scende a <code>0.000</code> agli estremi. Non indica la direzione della relazione con il punteggio totale.</p>
+          <h3>r_pb totale — Correlazione item-totale</h3>
+          <p><strong>Formula</strong>: Pearson tra item (0/1) e punteggio complessivo inclusivo | <strong>Range</strong>: <code>−1.000 – +1.000</code> (o <code>n.d.</code>)</p>
+          <p>Indica la correlazione punto-biseriale ordinaria tra l'esito dell'item e il punteggio totale del test. Nelle prove composte da un numero limitato di quesiti presenta una sovrastima sistematica indotta dall'inclusione del punteggio dell'item nel totale stesso: per questo motivo la valutazione docimologica dell'item privilegia la versione corretta (item-rest).</p>
+        </article>
+
+        <article class="card">
+          <h3>DP (4pq) — Misura normalizzata della variabilità</h3>
+          <p><strong>Formula</strong>: <code>4 · P · (1 − P)</code> | <strong>Range</strong>: <code>0.000 – 1.000</code></p>
+          <p>Esprime la variabilità teorica dell'item (dispersione binomiale) riscalata nell'intervallo <code>[0, 1]</code> rispetto al suo valore massimo (raggiunto a <code>P = 0.50</code>, dove la varianza binomiale <code>P(1 − P) = 0.25</code>).</p>
+          <p><strong>Distinzione metodologica fondamentale</strong>: <em>non costituisce un indice di discriminazione osservata</em> (per la quale si impiegano <code>D</code> e <code>r_pb corr</code>). Non misura infatti la relazione con il punteggio complessivo né la capacità di separare allievi più o meno competenti, ma unicamente la quota di variabilità interna potenziale indotta dalla distribuzione delle risposte (massima a <code>P = 0.50</code> con valore <code>1.000</code>; nulla a <code>P = 0</code> o <code>P = 1</code> con valore <code>0.000</code>).</p>
         </article>
 
         <article class="card">
           <h3>Distrattori &amp; Omissioni</h3>
-          <p><strong>Distrattori</strong>: un'opzione errata scelta da meno del <code>5%</code> degli studenti è segnalata come poco attrattiva (da valutare, non è un errore automatico). Un buon distrattore attira proporzionalmente più studenti nella fascia bassa che in quella alta.</p>
-          <p><strong>Omissioni</strong>: numero di mancate risposte esplicite registrate per il quesito.</p>
+          <p><strong>Distrattori</strong>: un'opzione errata scelta da meno del <code>5%</code> degli studenti calibrati è segnalata come poco attrattiva (indicazione da valutare criticamente, non costituisce un errore automatico). Un distrattore funzionale ed efficace attira proporzionalmente più studenti nella fascia di rendimento inferiore rispetto alla fascia superiore.</p>
+          <p><strong>Omissioni</strong>: conteggio delle mancate risposte esplicite registrate per il quesito nel try-out.</p>
         </article>
       </div>
     </section>
