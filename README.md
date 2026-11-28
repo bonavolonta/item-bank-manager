@@ -12,5 +12,6 @@ Applicazione web standalone offline (`HTML/CSS/JS`) e toolkit Python per la gest
 - Compositore batteria con metriche medie sui soli item calibrati, preset rapidi e validatore/exporter Moodle Aiken (`.txt` UTF-8 senza BOM).
 - Guida integrata agli indicatori docimologici con intervalli min–max e soglie interpretative.
 
-## Documentazione
+## Documentazione & Citazione
 - [Specifica del Database JSON e uso di `build_database.py`](docs/DATABASE_SPEC.md)
+- **Zenodo DOI**: `10.5281/zenodo.24631647` ([https://doi.org/10.5281/zenodo.24631647](https://doi.org/10.5281/zenodo.24631647))

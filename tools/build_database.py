@@ -252,6 +252,15 @@ def _round_opt(val: float | None, digits: int = 4) -> float | None:
     return None if val is None else round(float(val), digits)
 
 
+def item_signature(item: dict[str, Any]) -> tuple[str, tuple[tuple[str, str], ...], str]:
+    """Canonical signature over normalized stem, sorted options, and answer."""
+    return (
+        normalize_text(item["stem"]),
+        tuple((k, normalize_text(v)) for k, v in sorted(item["options"].items())),
+        item["answer"],
+    )
+
+
 def build_or_merge_database(
     aiken_items: list[dict[str, Any]],
     database_name: str,
@@ -282,7 +291,10 @@ def build_or_merge_database(
             "questions": [],
         }
 
-    # Index existing questions by normalized stem
+    # Index existing questions by full signature (and stem for string mapping)
+    sig_to_q: dict[tuple[str, tuple[tuple[str, str], ...], str], dict[str, Any]] = {
+        item_signature(q): q for q in db["questions"]
+    }
     stem_to_q: dict[str, dict[str, Any]] = {
         normalize_text(q["stem"]): q for q in db["questions"]
     }
@@ -295,17 +307,9 @@ def build_or_merge_database(
     # Add or match Aiken questions
     aiken_index_to_q: dict[int, dict[str, Any]] = {}
     for pos, item in enumerate(aiken_items, start=1):
-        norm_stem = normalize_text(item["stem"])
-        if norm_stem in stem_to_q:
-            q_obj = stem_to_q[norm_stem]
-            if (
-                {k: normalize_text(v) for k, v in q_obj["options"].items()}
-                != {k: normalize_text(v) for k, v in item["options"].items()}
-                or q_obj["answer"] != item["answer"]
-            ):
-                raise ValueError(
-                    f"Merge conflict on stem {item['stem'][:50]!r}: options/answer differ from {q_obj['id']}."
-                )
+        sig = item_signature(item)
+        if sig in sig_to_q:
+            q_obj = sig_to_q[sig]
         else:
             max_repo_num += 1
             q_obj = {
@@ -321,7 +325,8 @@ def build_or_merge_database(
                 "item_analysis": [],
             }
             db["questions"].append(q_obj)
-            stem_to_q[norm_stem] = q_obj
+            sig_to_q[sig] = q_obj
+            stem_to_q[normalize_text(item["stem"])] = q_obj
         aiken_index_to_q[pos] = q_obj
 
     # Attach optional item analysis batch

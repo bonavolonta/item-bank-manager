@@ -111,6 +111,13 @@ class TestItemBankManager(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_duplicate_stem_with_different_options_preserved(self):
+        raw = "Stesso stem?\nA) Uno\nB) Due\nANSWER: A\n\nStesso stem?\nA) Uno,\nB) Due\nANSWER: A\n"
+        items = build_database.parse_aiken(raw)
+        db = build_database.build_or_merge_database(items, database_name="Dup Test")
+        self.assertEqual(build_database.validate_database(db), [])
+        self.assertEqual(len(db["questions"]), 2)
+
     def test_html_security_no_unsafe_dom_sinks_or_real_course_data(self):
         html_path = os.path.join(REPO_ROOT, "index.html")
         with open(html_path, "r", encoding="utf-8") as f:
